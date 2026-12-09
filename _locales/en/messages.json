@@ -1,0 +1,6 @@
+{
+  "extDescription": { "message": "A minimal new tab page: your bookmarks bar and a large clock with the date and time zone. Follows your system's light or dark mode." },
+  "newTabTitle": { "message": "New Tab" },
+  "bookmarksBar": { "message": "Bookmarks bar" },
+  "emptyFolder": { "message": "(empty)" }
+}

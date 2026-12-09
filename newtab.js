@@ -1,0 +1,155 @@
+const BOOKMARKS_BAR_ID = '1';
+
+const timeElement = document.getElementById('time');
+const timeReflectionElement = document.getElementById('time-reflection');
+const dateElement = document.getElementById('date');
+const zoneElement = document.getElementById('zone');
+const bar = document.getElementById('bookmarks-bar');
+const menuContainer = document.getElementById('bookmark-menus');
+
+// getMessage() returns '' when the locale files are not loaded, e.g. after _locales
+// changed without reloading the extension; an empty title makes Chrome show the URL.
+function message(key, fallback) {
+  return chrome.i18n.getMessage(key) || fallback;
+}
+
+// __MSG_*__ placeholders are only substituted in manifest.json and CSS, not in HTML,
+// so the page's text and lang are filled in here.
+document.documentElement.lang = chrome.i18n.getUILanguage();
+document.title = message('newTabTitle', 'New Tab');
+bar.setAttribute('aria-label', message('bookmarksBar', 'Bookmarks bar'));
+
+const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
+const offsetFormat = new Intl.DateTimeFormat(undefined, { timeZoneName: 'shortOffset' });
+const timeZone = timeFormat.resolvedOptions().timeZone;
+
+function setText(element, text) {
+  if (element.textContent !== text) {
+    element.textContent = text;
+  }
+}
+
+function renderClock() {
+  const now = new Date();
+  const offset = offsetFormat.formatToParts(now).find((part) => part.type === 'timeZoneName')?.value;
+  const time = timeFormat.format(now);
+  setText(timeElement, time);
+  setText(timeReflectionElement, time);
+  setText(dateElement, dateFormat.format(now));
+  setText(zoneElement, offset ? `${timeZone} (${offset})` : timeZone);
+  setTimeout(renderClock, 1000 - now.getMilliseconds());
+}
+
+function faviconUrl(pageUrl) {
+  const url = new URL(chrome.runtime.getURL('/_favicon/'));
+  url.searchParams.set('pageUrl', pageUrl);
+  url.searchParams.set('size', '32');
+  return url.href;
+}
+
+function createTitle(text) {
+  const span = document.createElement('span');
+  span.className = 'bm-title';
+  span.textContent = text;
+  return span;
+}
+
+function createLink(node, inMenu) {
+  const link = document.createElement('a');
+  link.className = 'bm-item';
+  link.href = node.url;
+  link.title = node.title ? `${node.title}\n${node.url}` : node.url;
+
+  const icon = document.createElement('img');
+  icon.className = 'bm-icon';
+  icon.src = faviconUrl(node.url);
+  icon.alt = '';
+  link.append(icon);
+
+  // An untitled bookmark on the bar is icon-only, as in Chrome's own bar; a menu has room for the URL.
+  const label = node.title || (inMenu ? node.url : '');
+  if (label) {
+    link.append(createTitle(label));
+  }
+  return link;
+}
+
+function createFolder(node, inMenu) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'bm-item';
+  button.title = node.title;
+
+  const icon = document.createElement('span');
+  icon.className = 'bm-icon bm-folder-icon';
+  button.append(icon, createTitle(node.title));
+
+  const menu = document.createElement('div');
+  menu.className = inMenu ? 'bm-menu bm-submenu' : 'bm-menu';
+  menu.popover = 'auto';
+  const anchorName = `--bm-${node.id}`;
+  button.style.setProperty('anchor-name', anchorName);
+  menu.style.setProperty('position-anchor', anchorName);
+  button.popoverTargetElement = menu;
+  menu.addEventListener('toggle', (event) => {
+    button.classList.toggle('is-open', event.newState === 'open');
+  });
+
+  const children = node.children ?? [];
+  if (children.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'bm-empty';
+    empty.textContent = message('emptyFolder', '(empty)');
+    menu.append(empty);
+  } else {
+    menu.append(...children.map((child) => createItem(child, true)));
+  }
+  menuContainer.append(menu);
+  return button;
+}
+
+function createItem(node, inMenu) {
+  return node.url ? createLink(node, inMenu) : createFolder(node, inMenu);
+}
+
+async function renderBookmarksBar() {
+  const [root] = await chrome.bookmarks.getSubTree(BOOKMARKS_BAR_ID);
+  menuContainer.replaceChildren();
+  bar.replaceChildren(...(root.children ?? []).map((node) => createItem(node, false)));
+}
+
+let renderTimer;
+function scheduleBookmarksRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(renderBookmarksBar, 50);
+}
+
+// Renderer-initiated navigation from an extension page to chrome://, file:// and similar
+// schemes is blocked, so those bookmarks are opened through the tabs API instead.
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a.bm-item');
+  if (!link || /^https?:/.test(link.href)) {
+    return;
+  }
+  event.preventDefault();
+  const url = link.href;
+  const opening = event.metaKey || event.ctrlKey
+    ? chrome.tabs.create({ url, active: false })
+    : chrome.tabs.update({ url });
+  opening.catch((error) => console.warn(`Cannot open ${url}:`, error));
+});
+
+for (const event of [
+  chrome.bookmarks.onCreated,
+  chrome.bookmarks.onRemoved,
+  chrome.bookmarks.onChanged,
+  chrome.bookmarks.onMoved,
+  chrome.bookmarks.onChildrenReordered,
+  chrome.bookmarks.onImportEnded,
+]) {
+  event.addListener(scheduleBookmarksRender);
+}
+
+renderClock();
+renderBookmarksBar();

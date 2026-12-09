@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>New Tab</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="newtab.css">
+  <script src="newtab.js" defer></script>
+</head>
+<body>
+  <nav id="bookmarks-bar" class="bookmarks-bar"></nav>
+  <div id="bookmark-menus" class="bookmark-menus"></div>
+  <main class="clock">
+    <div id="date" class="clock-date"></div>
+    <div class="clock-time-stage">
+      <time id="time" class="clock-time"></time>
+      <div id="time-reflection" class="clock-time clock-reflection" aria-hidden="true"></div>
+      <div id="zone" class="clock-zone"></div>
+    </div>
+  </main>
+  <svg class="svg-defs" aria-hidden="true">
+    <!-- The noise drifts down and back rather than morphing via baseFrequency: frequency
+         changes scale the pattern from the filter's origin, so the far side moves far more.
+         The tall region keeps the drifted noise covering the whole reflection. -->
+    <filter id="reflection-ripple" x="-5%" y="-60%" width="110%" height="220%">
+      <!-- The vertical wavelength (~30px) is kept well above the reflection's blur radius,
+           otherwise the blur averages neighbouring rows and erases the ripple. -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.01 0.035" numOctaves="1" seed="3"/>
+      <feOffset dy="0">
+        <animate attributeName="dy" dur="24s" repeatCount="indefinite"
+          values="0; 90; 0"
+          calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>
+      </feOffset>
+      <!-- Red: fractalNoise stays close to 0.5, so its contrast around 0.5 is tripled to make
+           scale the real swing. Green is pinned to 0.5 so pixels only shift horizontally,
+           like ripples on water. -->
+      <feColorMatrix values="3 0 0 0 -1  0 0 0 0 0.5  0 0 1 0 0  0 0 0 0 1"/>
+      <feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+</body>
+</html>

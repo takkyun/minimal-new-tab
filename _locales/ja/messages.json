@@ -1,0 +1,6 @@
+{
+  "extDescription": { "message": "ブックマークバーと、日付・タイムゾーン付きの大きな時計だけを表示するシンプルな新しいタブ。ライト／ダークモードはシステムの設定に合わせて切り替わります。" },
+  "newTabTitle": { "message": "新しいタブ" },
+  "bookmarksBar": { "message": "ブックマーク バー" },
+  "emptyFolder": { "message": "(空)" }
+}

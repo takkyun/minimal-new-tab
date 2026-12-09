@@ -1,0 +1,198 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f5f3, #18191b);
+  --fg: light-dark(#1d1d1f, #e8e8ea);
+  --muted: light-dark(#6b6b70, #9a9aa1);
+  --hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  --menu-bg: light-dark(#ffffff, #26272a);
+  --menu-shadow: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5));
+  --contact-shadow: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.8));
+  /* light-dark() only accepts colors, so the reflection's strength is the alpha of
+     its text color rather than an opacity value. */
+  --reflection-color: light-dark(rgb(29 29 31 / 0.32), rgb(232 232 234 / 0.4));
+  font-family: system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.bookmarks-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.bookmarks-bar:empty {
+  display: none;
+}
+
+.bookmark-menus {
+  display: contents;
+}
+
+.bm-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 180px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bm-item:hover,
+.bm-item:focus-visible,
+.bm-item.is-open {
+  background: var(--hover);
+  outline: none;
+}
+
+.bm-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bm-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.bm-folder-icon {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.75;
+}
+
+.bm-menu {
+  inset: auto;
+  margin: 0;
+  min-width: 220px;
+  max-width: 320px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--menu-bg);
+  color: var(--fg);
+  box-shadow: 0 6px 20px var(--menu-shadow);
+  font-size: 13px;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-inline, flip-block;
+}
+
+.bm-submenu {
+  position-area: right span-bottom;
+}
+
+.bm-menu .bm-item {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  border-radius: 4px;
+  text-align: start;
+}
+
+.bm-empty {
+  padding: 6px 8px;
+  color: var(--muted);
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-bottom: 8vh;
+  text-align: center;
+  --time-size: clamp(4.5rem, 14vw, 9.5rem);
+}
+
+.clock-time-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#time {
+  text-shadow: 0 0.01em 0.025em var(--contact-shadow);
+}
+
+.clock-reflection {
+  margin-top: var(--reflection-shift);
+  /* Collapse the fully masked part so the stage ends where the visible reflection
+     ends; the time zone is positioned from that edge. */
+  margin-bottom: calc(var(--reflection-fade-end) - 1em);
+  transform: scaleY(-1);
+  filter: url(#reflection-ripple) blur(0.025em);
+  color: var(--reflection-color);
+  mask-image: linear-gradient(to top, black, transparent var(--reflection-fade-end));
+  pointer-events: none;
+  user-select: none;
+  --reflection-shift: -0.24em;
+  --reflection-fade-end: 0.55em;
+}
+
+.clock-time {
+  font-size: var(--time-size);
+  font-weight: 350;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-reflection {
+    filter: blur(0.025em);
+  }
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.clock-date {
+  font-size: 1.375rem;
+}
+
+.clock-zone {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(var(--time-size) * 0.25);
+  transform: translateY(50%);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
