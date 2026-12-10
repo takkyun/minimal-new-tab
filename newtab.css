@@ -153,7 +153,11 @@ body {
   /* Collapse the fully masked part so the stage ends where the visible reflection
      ends; the time zone is positioned from that edge. */
   margin-bottom: calc(var(--reflection-fade-end) - 1em);
-  transform: scaleY(-1);
+  /* The flip happens about the top edge (translateY + scaleY(-1)) so that edge stays
+     the waterline: the stretch and the skew then grow away from the time instead of
+     pivoting around the middle of the reflection. */
+  transform-origin: top;
+  transform: scaleY(var(--reflection-length)) skewX(var(--reflection-tilt)) translateY(100%) scaleY(-1);
   filter: url(#reflection-ripple) blur(0.025em);
   color: var(--reflection-color);
   mask-image: linear-gradient(to top, black, transparent var(--reflection-fade-end));
@@ -161,6 +165,9 @@ body {
   user-select: none;
   --reflection-shift: -0.24em;
   --reflection-fade-end: 0.55em;
+  /* Updated from the pointer position by newtab.js. */
+  --reflection-length: 1;
+  --reflection-tilt: 0deg;
 }
 
 .clock-time {
