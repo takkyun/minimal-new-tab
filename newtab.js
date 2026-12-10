@@ -41,8 +41,9 @@ function renderClock() {
   setTimeout(renderClock, 1000 - now.getMilliseconds());
 }
 
-// The pointer stands in for the viewer's eye: higher up shortens the reflection and lower
-// down lengthens it; off to one side leans it. The resting values are the static design.
+// The reflection reaches away from the pointer, like a shadow cast by it: higher up
+// lengthens the reflection and lower down shortens it; off to one side leans it the other
+// way. The resting values are the static design.
 const REFLECTION_REST = { length: 1, tilt: 0 };
 const REFLECTION_LENGTH_SWING = 0.3;
 const REFLECTION_TILT_MAX_DEG = 6;
@@ -104,8 +105,8 @@ document.addEventListener('pointermove', (event) => {
   const x = (event.clientX / window.innerWidth) * 2 - 1;
   const y = (event.clientY / window.innerHeight) * 2 - 1;
   aimReflection({
-    length: REFLECTION_REST.length + y * REFLECTION_LENGTH_SWING,
-    tilt: x * REFLECTION_TILT_MAX_DEG,
+    length: REFLECTION_REST.length - y * REFLECTION_LENGTH_SWING,
+    tilt: -x * REFLECTION_TILT_MAX_DEG,
   });
 });
 document.documentElement.addEventListener('pointerleave', () => aimReflection({ ...REFLECTION_REST }));
