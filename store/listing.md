@@ -19,7 +19,9 @@ Minimal New Tab replaces Chrome's new tab page with a quiet one that shows only 
 
 It follows your system's light or dark mode automatically, and the clock and date use your browser's language and format.
 
-There are no settings, no accounts, no background scripts and no network requests. Your bookmarks are read only to draw the bar and never leave your browser.
+The clock and the bookmarks bar can each be hidden from the extension's options. With both hidden, the new tab is as plain as a blank page: just a background that follows light or dark mode.
+
+There are no accounts, no background scripts and no network requests. Your bookmarks are read only to draw the bar and never leave your browser.
 ```
 
 ### 説明（Description）— 日本語
@@ -33,7 +35,9 @@ Minimal New Tab は、Chrome の新しいタブを、必要なものだけを表
 
 ライト／ダークモードはシステムの設定に合わせて自動で切り替わり、時計と日付はブラウザの言語に合わせた書式で表示されます。
 
-設定画面、アカウント、バックグラウンド処理、外部との通信はありません。ブックマークはバーの表示にだけ使い、ブラウザの外に送信することはありません。
+時計とブックマークバーは、拡張機能のオプションでそれぞれ非表示にできます。両方とも非表示にすると、ライト／ダークモードに合わせた背景だけの、空白ページと同じシンプルな新しいタブになります。
+
+アカウント、バックグラウンド処理、外部との通信はありません。ブックマークはバーの表示にだけ使い、ブラウザの外に送信することはありません。
 ```
 
 ### カテゴリ
@@ -69,6 +73,12 @@ Used to read the bookmarks bar so it can be shown on the new tab page, and to re
 
 ```text
 Used to show each bookmark's site icon in the bookmarks bar, through Chrome's built-in favicon cache. No network requests are made.
+```
+
+`storage`:
+
+```text
+Used to save the options that show or hide the clock and the bookmarks bar, synced through the user's Chrome profile. Nothing else is stored.
 ```
 
 ### リモートコード（Remote code）
