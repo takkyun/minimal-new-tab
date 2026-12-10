@@ -1,5 +1,6 @@
 const BOOKMARKS_BAR_ID = '1';
 
+const clockElement = document.getElementById('clock');
 const timeElement = document.getElementById('time');
 const timeReflectionElement = document.getElementById('time-reflection');
 const dateElement = document.getElementById('date');
@@ -30,6 +31,7 @@ function setText(element, text) {
   }
 }
 
+let clockTimer = 0;
 function renderClock() {
   const now = new Date();
   const offset = offsetFormat.formatToParts(now).find((part) => part.type === 'timeZoneName')?.value;
@@ -38,7 +40,7 @@ function renderClock() {
   setText(timeReflectionElement, time);
   setText(dateElement, dateFormat.format(now));
   setText(zoneElement, offset ? `${timeZone} (${offset})` : timeZone);
-  setTimeout(renderClock, 1000 - now.getMilliseconds());
+  clockTimer = setTimeout(renderClock, 1000 - now.getMilliseconds());
 }
 
 // The reflection reaches away from the pointer, like a shadow cast by it: higher up
@@ -99,7 +101,7 @@ function resetReflection() {
 }
 
 document.addEventListener('pointermove', (event) => {
-  if (reducedMotion.matches) {
+  if (reducedMotion.matches || clockElement.hidden) {
     return;
   }
   const x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -186,12 +188,19 @@ function createItem(node, inMenu) {
 
 async function renderBookmarksBar() {
   const [root] = await chrome.bookmarks.getSubTree(BOOKMARKS_BAR_ID);
+  // The bar may have been switched off while the tree was being read.
+  if (bar.hidden) {
+    return;
+  }
   menuContainer.replaceChildren();
   bar.replaceChildren(...(root.children ?? []).map((node) => createItem(node, false)));
 }
 
 let renderTimer;
 function scheduleBookmarksRender() {
+  if (bar.hidden) {
+    return;
+  }
   clearTimeout(renderTimer);
   renderTimer = setTimeout(renderBookmarksBar, 50);
 }
@@ -222,5 +231,31 @@ for (const event of [
   event.addListener(scheduleBookmarksRender);
 }
 
-renderClock();
-renderBookmarksBar();
+// Nothing is drawn until the settings are read, so a hidden part never flashes on screen:
+// before that the clock's text is still empty and the empty bar is not displayed.
+function applySettings({ showClock, showBookmarks }) {
+  clockElement.hidden = !showClock;
+  clearTimeout(clockTimer);
+  if (showClock) {
+    renderClock();
+  } else {
+    resetReflection();
+  }
+
+  bar.hidden = !showBookmarks;
+  clearTimeout(renderTimer);
+  if (showBookmarks) {
+    renderBookmarksBar();
+  } else {
+    bar.replaceChildren();
+    menuContainer.replaceChildren();
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === 'sync' && Object.keys(changes).some((key) => key in SETTINGS_DEFAULTS)) {
+    loadSettings().then(applySettings);
+  }
+});
+
+loadSettings().then(applySettings);

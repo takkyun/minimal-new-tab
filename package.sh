@@ -13,7 +13,8 @@ mkdir -p dist
 rm -f "$out"
 zip -X -q "$out" \
   manifest.json \
-  blank.html newtab.css newtab.js favicon.svg \
+  blank.html newtab.css newtab.js settings.js favicon.svg \
+  options.html options.css options.js \
   icons/icon-16.png icons/icon-32.png icons/icon-48.png icons/icon-128.png \
   _locales/en/messages.json _locales/ja/messages.json
 

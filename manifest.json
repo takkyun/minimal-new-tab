@@ -10,7 +10,11 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "permissions": ["bookmarks", "favicon"],
+  "permissions": ["bookmarks", "favicon", "storage"],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
   "chrome_url_overrides": {
     "newtab": "blank.html"
   }
