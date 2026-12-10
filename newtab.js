@@ -41,6 +41,77 @@ function renderClock() {
   setTimeout(renderClock, 1000 - now.getMilliseconds());
 }
 
+// The reflection reaches away from the pointer, like a shadow cast by it: higher up
+// lengthens the reflection and lower down shortens it; off to one side leans it the other
+// way. The resting values are the static design.
+const REFLECTION_REST = { length: 1, tilt: 0 };
+const REFLECTION_LENGTH_SWING = 0.3;
+const REFLECTION_TILT_MAX_DEG = 6;
+const REFLECTION_EASE_MS = 150;
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reflectionCurrent = { ...REFLECTION_REST };
+let reflectionTarget = { ...REFLECTION_REST };
+let reflectionFrame = 0;
+let reflectionLastTime = 0;
+
+function applyReflection({ length, tilt }) {
+  timeReflectionElement.style.setProperty('--reflection-length', length.toFixed(4));
+  timeReflectionElement.style.setProperty('--reflection-tilt', `${tilt.toFixed(3)}deg`);
+}
+
+// Exponential easing keyed to elapsed time, so the follow speed does not depend on the
+// display's refresh rate.
+function stepReflection(time) {
+  const elapsed = reflectionLastTime ? time - reflectionLastTime : 16;
+  reflectionLastTime = time;
+  const t = 1 - Math.exp(-elapsed / REFLECTION_EASE_MS);
+  reflectionCurrent = {
+    length: reflectionCurrent.length + (reflectionTarget.length - reflectionCurrent.length) * t,
+    tilt: reflectionCurrent.tilt + (reflectionTarget.tilt - reflectionCurrent.tilt) * t,
+  };
+  const settled = Math.abs(reflectionTarget.length - reflectionCurrent.length) < 0.0005
+    && Math.abs(reflectionTarget.tilt - reflectionCurrent.tilt) < 0.01;
+  if (settled) {
+    reflectionCurrent = { ...reflectionTarget };
+    reflectionFrame = 0;
+    reflectionLastTime = 0;
+  } else {
+    reflectionFrame = requestAnimationFrame(stepReflection);
+  }
+  applyReflection(reflectionCurrent);
+}
+
+function aimReflection(target) {
+  reflectionTarget = target;
+  if (!reflectionFrame) {
+    reflectionFrame = requestAnimationFrame(stepReflection);
+  }
+}
+
+function resetReflection() {
+  cancelAnimationFrame(reflectionFrame);
+  reflectionFrame = 0;
+  reflectionLastTime = 0;
+  reflectionCurrent = { ...REFLECTION_REST };
+  reflectionTarget = { ...REFLECTION_REST };
+  applyReflection(REFLECTION_REST);
+}
+
+document.addEventListener('pointermove', (event) => {
+  if (reducedMotion.matches) {
+    return;
+  }
+  const x = (event.clientX / window.innerWidth) * 2 - 1;
+  const y = (event.clientY / window.innerHeight) * 2 - 1;
+  aimReflection({
+    length: REFLECTION_REST.length - y * REFLECTION_LENGTH_SWING,
+    tilt: -x * REFLECTION_TILT_MAX_DEG,
+  });
+});
+document.documentElement.addEventListener('pointerleave', () => aimReflection({ ...REFLECTION_REST }));
+reducedMotion.addEventListener('change', resetReflection);
+
 function faviconUrl(pageUrl) {
   const url = new URL(chrome.runtime.getURL('/_favicon/'));
   url.searchParams.set('pageUrl', pageUrl);
