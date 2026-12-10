@@ -127,6 +127,9 @@ body {
 }
 
 .clock {
+  /* Pinned to the second row so the clock stays centred when the bookmarks bar is hidden
+     or empty; otherwise it would move up into the bar's auto-sized row. */
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
