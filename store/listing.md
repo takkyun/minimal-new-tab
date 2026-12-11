@@ -17,9 +17,9 @@ Minimal New Tab replaces Chrome's new tab page with a quiet one that shows only 
 • A large clock, with the date above it and your time zone below
 • A soft reflection under the clock that gently ripples like water
 
-It follows your system's light or dark mode automatically, and the clock and date use your browser's language and format.
+It follows your system's light or dark mode by default, and the clock and date use your browser's language and format.
 
-The clock and the bookmarks bar can each be hidden from the extension's options. With both hidden, the new tab is as plain as a blank page: just a background that follows light or dark mode.
+From the extension's options, the page can be kept in light or dark mode regardless of the system, and the clock and the bookmarks bar can each be hidden. With both hidden, the new tab is as plain as a blank page: just a light or dark background.
 
 There are no accounts, no background scripts and no network requests. Your bookmarks are read only to draw the bar and never leave your browser.
 ```
@@ -33,9 +33,9 @@ Minimal New Tab は、Chrome の新しいタブを、必要なものだけを表
 • 大きな時計と、その上に日付、下にタイムゾーン
 • 時計の下に、水面のようにゆっくり揺れる控えめな映り込み
 
-ライト／ダークモードはシステムの設定に合わせて自動で切り替わり、時計と日付はブラウザの言語に合わせた書式で表示されます。
+ライト／ダークモードは、初期設定ではシステムの設定に合わせて自動で切り替わります。時計と日付はブラウザの言語に合わせた書式で表示されます。
 
-時計とブックマークバーは、拡張機能のオプションでそれぞれ非表示にできます。両方とも非表示にすると、ライト／ダークモードに合わせた背景だけの、空白ページと同じシンプルな新しいタブになります。
+拡張機能のオプションでは、システムの設定にかかわらずライトまたはダークに固定できるほか、時計とブックマークバーをそれぞれ非表示にできます。両方とも非表示にすると、ライトまたはダークの背景だけの、空白ページと同じシンプルな新しいタブになります。
 
 アカウント、バックグラウンド処理、外部との通信はありません。ブックマークはバーの表示にだけ使い、ブラウザの外に送信することはありません。
 ```
@@ -78,7 +78,7 @@ Used to show each bookmark's site icon in the bookmarks bar, through Chrome's bu
 `storage`:
 
 ```text
-Used to save the options that show or hide the clock and the bookmarks bar, synced through the user's Chrome profile. Nothing else is stored.
+Used to save the options that show or hide the clock and the bookmarks bar and choose light, dark or system mode, synced through the user's Chrome profile. Nothing else is stored.
 ```
 
 ### リモートコード（Remote code）
