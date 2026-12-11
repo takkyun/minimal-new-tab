@@ -1,9 +1,13 @@
 {
-  "extDescription": { "message": "A minimal new tab page: your bookmarks bar and a large clock with the date and time zone. Follows your system's light or dark mode." },
+  "extDescription": { "message": "A minimal new tab page: your bookmarks bar and a large clock with the date and time zone. Light, dark or system theme." },
   "newTabTitle": { "message": "New Tab" },
   "bookmarksBar": { "message": "Bookmarks bar" },
   "emptyFolder": { "message": "(empty)" },
   "optionsTitle": { "message": "Options" },
   "optionShowClock": { "message": "Show the clock" },
-  "optionShowBookmarks": { "message": "Show the bookmarks bar" }
+  "optionShowBookmarks": { "message": "Show the bookmarks bar" },
+  "optionTheme": { "message": "Theme" },
+  "optionThemeLight": { "message": "Light" },
+  "optionThemeDark": { "message": "Dark" },
+  "optionThemeSystem": { "message": "Match the system" }
 }
