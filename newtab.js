@@ -7,6 +7,8 @@ const dateElement = document.getElementById('date');
 const zoneElement = document.getElementById('zone');
 const bar = document.getElementById('bookmarks-bar');
 const menuContainer = document.getElementById('bookmark-menus');
+const settingsButton = document.getElementById('settings-button');
+const settingsPanel = document.getElementById('settings-panel');
 
 // getMessage() returns '' when the locale files are not loaded, e.g. after _locales
 // changed without reloading the extension; an empty title makes Chrome show the URL.
@@ -19,6 +21,8 @@ function message(key, fallback) {
 document.documentElement.lang = chrome.i18n.getUILanguage();
 document.title = message('newTabTitle', 'New Tab');
 bar.setAttribute('aria-label', message('bookmarksBar', 'Bookmarks bar'));
+settingsButton.setAttribute('aria-label', message('settings', 'Settings'));
+settingsButton.title = settingsButton.getAttribute('aria-label');
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
@@ -113,6 +117,31 @@ document.addEventListener('pointermove', (event) => {
 });
 document.documentElement.addEventListener('pointerleave', () => aimReflection({ ...REFLECTION_REST }));
 reducedMotion.addEventListener('change', resetReflection);
+
+// A frame's prefers-color-scheme follows the system, not the color-scheme of the page around
+// it, so a light or dark theme chosen for this page is handed to the options page directly.
+function matchSettingsFrameTheme() {
+  const frameRoot = settingsPanel.querySelector('iframe')?.contentDocument?.documentElement;
+  if (frameRoot) {
+    frameRoot.style.colorScheme = getComputedStyle(document.documentElement).colorScheme;
+  }
+}
+
+// The panel shows the extension's own options page, so the controls exist only once. The
+// frame is created on first open rather than with every new tab, which mostly goes unused.
+settingsPanel.addEventListener('beforetoggle', (event) => {
+  if (event.newState !== 'open' || settingsPanel.firstChild) {
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.src = 'options.html';
+  frame.title = settingsButton.getAttribute('aria-label');
+  frame.addEventListener('load', () => {
+    matchSettingsFrameTheme();
+    frame.style.height = `${frame.contentDocument.documentElement.scrollHeight}px`;
+  });
+  settingsPanel.append(frame);
+});
 
 function faviconUrl(pageUrl) {
   const url = new URL(chrome.runtime.getURL('/_favicon/'));
@@ -236,6 +265,7 @@ for (const event of [
 function applySettings({ showClock, showBookmarks, theme }) {
   applyTheme(theme);
   cacheTheme(theme);
+  matchSettingsFrameTheme();
 
   clockElement.hidden = !showClock;
   clearTimeout(clockTimer);
