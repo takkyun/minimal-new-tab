@@ -235,7 +235,7 @@ for (const event of [
 // before that the clock's text is still empty and the empty bar is not displayed.
 function applySettings({ showClock, showBookmarks, theme }) {
   applyTheme(theme);
-  localStorage.setItem(THEME_CACHE_KEY, theme);
+  cacheTheme(theme);
 
   clockElement.hidden = !showClock;
   clearTimeout(clockTimer);

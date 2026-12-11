@@ -24,6 +24,9 @@ loadSettings().then((settings) => {
 for (const input of inputs) {
   input.addEventListener('change', () => {
     const value = input.type === 'radio' ? input.value : input.checked;
+    if (input.name === 'theme') {
+      cacheTheme(value);
+    }
     chrome.storage.sync.set({ [input.name]: value });
   });
 }
