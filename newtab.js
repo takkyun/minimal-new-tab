@@ -233,7 +233,10 @@ for (const event of [
 
 // Nothing is drawn until the settings are read, so a hidden part never flashes on screen:
 // before that the clock's text is still empty and the empty bar is not displayed.
-function applySettings({ showClock, showBookmarks }) {
+function applySettings({ showClock, showBookmarks, theme }) {
+  applyTheme(theme);
+  cacheTheme(theme);
+
   clockElement.hidden = !showClock;
   clearTimeout(clockTimer);
   if (showClock) {

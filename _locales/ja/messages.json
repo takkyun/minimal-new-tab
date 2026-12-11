@@ -1,9 +1,13 @@
 {
-  "extDescription": { "message": "ブックマークバーと、日付・タイムゾーン付きの大きな時計だけを表示するシンプルな新しいタブ。ライト／ダークモードはシステムの設定に合わせて切り替わります。" },
+  "extDescription": { "message": "ブックマークバーと、日付・タイムゾーン付きの大きな時計だけを表示するシンプルな新しいタブ。ライト／ダークモードは固定するか、システムの設定に合わせるかを選べます。" },
   "newTabTitle": { "message": "新しいタブ" },
   "bookmarksBar": { "message": "ブックマーク バー" },
   "emptyFolder": { "message": "(空)" },
   "optionsTitle": { "message": "オプション" },
   "optionShowClock": { "message": "時計を表示する" },
-  "optionShowBookmarks": { "message": "ブックマークバーを表示する" }
+  "optionShowBookmarks": { "message": "ブックマークバーを表示する" },
+  "optionTheme": { "message": "テーマ" },
+  "optionThemeLight": { "message": "ライト" },
+  "optionThemeDark": { "message": "ダーク" },
+  "optionThemeSystem": { "message": "システムの設定に合わせる" }
 }

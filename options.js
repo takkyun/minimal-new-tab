@@ -13,12 +13,20 @@ const inputs = document.querySelectorAll('input[name]');
 
 loadSettings().then((settings) => {
   for (const input of inputs) {
-    input.checked = settings[input.name];
+    if (input.type === 'radio') {
+      input.checked = input.value === settings[input.name];
+    } else {
+      input.checked = settings[input.name];
+    }
   }
 });
 
 for (const input of inputs) {
   input.addEventListener('change', () => {
-    chrome.storage.sync.set({ [input.name]: input.checked });
+    const value = input.type === 'radio' ? input.value : input.checked;
+    if (input.name === 'theme') {
+      cacheTheme(value);
+    }
+    chrome.storage.sync.set({ [input.name]: value });
   });
 }
