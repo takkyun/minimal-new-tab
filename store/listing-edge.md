@@ -62,7 +62,9 @@ Used to save the options that show or hide the clock and the favorites bar and c
 
 ### プライバシー ポリシーの URL
 
-個人情報を収集しない場合は必須ではありません。入力する場合は、公開リポジトリにある [privacy-policy.md](privacy-policy.md) の URL を使います。
+必ず入力します。Edge のポリシーは、個人情報を送信しなくても、アクセスするだけでプライバシー ポリシーを求めています。この拡張機能が読み取るお気に入りのタイトルと URL には、個人を特定できる情報が含まれることがあります。
+
+公開リポジトリの `main` にある [privacy-policy.md](privacy-policy.md) の URL を使います。ポリシーを変更したときは、`main` に反映してから提出します。
 
 ```text
 https://github.com/takkyun/minimal-new-tab/blob/main/store/privacy-policy.md
