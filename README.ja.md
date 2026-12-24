@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-Chrome の新しいタブを、ブックマークバーと大きな時計だけの静かなページに置き換える拡張機能です。
+Chrome と Microsoft Edge の新しいタブを、ブックマークバーと大きな時計だけの静かなページに置き換える拡張機能です。
 
 ![ダークモードの Minimal New Tab](store/screenshot-dark.png)
 
@@ -18,11 +18,11 @@ Chrome の新しいタブを、ブックマークバーと大きな時計だけ�
 
 ## ソースからインストールする
 
-1. `chrome://extensions` を開き、**デベロッパー モード** をオンにします。
-2. **パッケージ化されていない拡張機能を読み込む** をクリックし、このディレクトリを選びます。
+1. `chrome://extensions`（Edge では `edge://extensions`）を開き、**デベロッパー モード**（Edge では **開発者モード**）をオンにします。
+2. **パッケージ化されていない拡張機能を読み込む**（Edge では **展開して読み込み**）をクリックし、このディレクトリを選びます。
 3. 新しいタブを開きます。
 
-Chrome ウェブストアにアップロードする ZIP は `./package.sh` で作成できます。`dist/minimal-new-tab-<version>.zip` に出力されます。
+Chrome ウェブストアと Microsoft Edge アドオンの両方にアップロードする ZIP は `./package.sh` で作成できます。`dist/minimal-new-tab-<version>.zip` に出力されます。
 
 ## ライセンス
 
