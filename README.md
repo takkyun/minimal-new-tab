@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-A Chrome extension that replaces the new tab page with a quiet one: your bookmarks bar and a large clock, nothing else.
+A Chrome and Microsoft Edge extension that replaces the new tab page with a quiet one: your bookmarks bar and a large clock, nothing else.
 
 ![Minimal New Tab in dark mode](store/screenshot-dark.png)
 
@@ -18,11 +18,11 @@ There are no accounts, no background scripts and no network requests. Bookmarks 
 
 ## Install from source
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
+1. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on **Developer mode**.
 2. Click **Load unpacked** and choose this directory.
 3. Open a new tab.
 
-To build the ZIP uploaded to the Chrome Web Store, run `./package.sh`; it writes `dist/minimal-new-tab-<version>.zip`.
+To build the ZIP uploaded to both the Chrome Web Store and Microsoft Edge Add-ons, run `./package.sh`; it writes `dist/minimal-new-tab-<version>.zip`.
 
 ## License
 

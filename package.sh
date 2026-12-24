@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the ZIP to upload to the Chrome Web Store.
+# Builds the ZIP to upload to the Chrome Web Store and Microsoft Edge Add-ons.
 # An explicit allowlist keeps source-only files (icons/icon.svg, store/, this script)
 # and macOS litter such as .DS_Store out of the package.
 set -eu
